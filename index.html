@@ -8,7 +8,7 @@
         @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700;900&display=swap');
 
         :root {
-            --bg-color: #fdfbf7; /* 아이보리 배경 */
+            --bg-color: #fdfbf7; 
             --card-bg: #ffffff;
             --text-main: #4a4a4a;
             --text-sub: #8c8c8c;
@@ -27,12 +27,10 @@
             align-items: center; height: 100vh; overflow: hidden;
         }
 
-        /* 헤더 */
         header { margin-top: 25px; text-align: center; }
         h1 { font-weight: 900; letter-spacing: -1px; margin: 0; font-size: 1.6rem; color: #2f4f4f; }
-        .stats { font-size: 0.85rem; color: var(--text-sub); margin-top: 5px; }
+        .stats { font-size: 0.85rem; color: var(--text-sub); margin-top: 5px; display: flex; gap: 10px; justify-content: center; }
 
-        /* 메인 영역 */
         main {
             flex: 1; display: flex; flex-direction: column;
             justify-content: center; align-items: center; width: 100%;
@@ -50,7 +48,6 @@
         }
         .result-text.show { opacity: 1; transform: translateY(0); }
 
-        /* 아이보리 버튼 */
         .gacha-btn {
             width: 130px; height: 130px; border-radius: 50%; border: none;
             background: var(--bg-color);
@@ -65,7 +62,6 @@
         }
         .gacha-btn span { font-size: 0.7rem; font-weight: 300; margin-top: 4px; color: #aaa; }
 
-        /* 도감 영역 */
         .collection-area {
             width: 100%; height: 45vh;
             background: rgba(255, 255, 255, 0.5);
@@ -89,8 +85,6 @@
             grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); 
             gap: 8px; overflow-y: auto; padding-bottom: 20px;
         }
-        
-        /* 스크롤바 */
         .grid::-webkit-scrollbar { width: 4px; }
         .grid::-webkit-scrollbar-thumb { background: #dcdcdc; border-radius: 4px; }
 
@@ -100,22 +94,12 @@
             font-size: 0.6rem; color: #eee; border: 1px solid #f0f0f0;
             transition: all 0.3s ease; position: relative; text-align: center; padding: 2px;
         }
-        
-        .slot.collected {
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-            border-color: transparent;
-            font-weight: 700;
-        }
+        .slot.collected { box-shadow: 0 2px 5px rgba(0,0,0,0.05); border-color: transparent; font-weight: 700; }
         .slot span.rank-num { font-size: 0.5rem; color: #ccc; margin-bottom: 2px; }
-        .slot span.item-name { 
-            display: none; width: 100%; overflow: hidden; 
-            text-overflow: ellipsis; white-space: nowrap; 
-            padding: 0 2px;
-        }
+        .slot span.item-name { display: none; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; }
         .slot.collected span.item-name { display: block; }
         .slot.collected span.rank-num { color: inherit; opacity: 0.6; }
 
-        /* NEW 발견 오버레이 */
         .overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(255, 255, 255, 0.95);
@@ -124,17 +108,11 @@
             opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
         }
         .overlay.active { opacity: 1; pointer-events: auto; }
-        
-        .shine-text {
-            font-size: 2rem; font-weight: 900;
-            margin-top: 10px; text-align: center; padding: 0 20px;
-            animation: popUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
+        .shine-text { font-size: 2rem; font-weight: 900; margin-top: 10px; text-align: center; padding: 0 20px; animation: popUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
         .rank-label { font-size: 1rem; color: #888; letter-spacing: 2px; }
 
         @keyframes popUp { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
         @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(212, 163, 115, 0.4); } 70% { box-shadow: 0 0 0 15px rgba(212, 163, 115, 0); } 100% { box-shadow: 0 0 0 0 rgba(212, 163, 115, 0); } }
-        
         .gacha-btn.pulling { animation: pulse 1s infinite; }
 
     </style>
@@ -143,7 +121,11 @@
 
     <header>
         <h1>DC Inside Collection</h1>
-        <div class="stats">수집률: <span id="progress">0</span>% (<span id="count">0</span>/100)</div>
+        <div class="stats">
+            <span>수집률: <span id="progress">0</span>%</span>
+            <span>|</span>
+            <span>총 시행: <span id="totalPulls">0</span>회</span>
+        </div>
     </header>
 
     <main>
@@ -166,91 +148,52 @@
             <span style="font-size: 0.85rem; font-weight: 700; color: #555;">도감 (No.1 ~ 100)</span>
             <button class="reset-btn" id="resetBtn">초기화</button>
         </div>
-        <div class="grid" id="grid">
-            </div>
+        <div class="grid" id="grid"></div>
     </section>
 
     <script>
-        // 1. 디시인사이드 이름 목록 (정확히 100개)
-        // 인덱스 0이 Rank 1 (흔함), 인덱스 99가 Rank 100 (희귀)
         const nameList = [
-            // Rank 1~20: 흔한 유동 (가장 흔함)
-            "KT 통피", "SKT 통피", "LG 통피", "집피 1.234", "집피 121.1", 
-            "ㅇㅇ(118.235)", "ㅇㅇ(223.39)", "ㅇㅇ(211.36)", "지나가던 유동", "눈팅러",
-            "개추 셔틀", "비추 요정", "첫코 사수", "3줄요약좀", "중복이다",
-            "ㄹㅇㅋㅋ", "능지처참", "흑우", "핑프", "질문 빌런",
-            
-            // Rank 21~45: 유입/컨셉
-            "뉴비", "유입 종자", "잼민이", "틀딱", "급식",
-            "학식", "백수", "방구석 여포", "키보드 워리어", "쿨찐",
-            "엄근진", "뇌절", "불타는 유동", "숲속친구들", "피카츄 배",
-            "팝콘 장수", "호감 유동", "비호감 유동", "VPN 유동", "해외 IP",
-            "통신사 IP", "공용 와이파이", "PC방 유동", "모바일 유동", "태블릿 유동",
-
-            // Rank 46~70: 고닉/매니아
-            "반고닉", "깡통계", "부계정", "식물갤러", "주갤럼",
-            "야갤러", "싱벙갤러", "중갤러", "돌마갤러", "만갤러",
-            "힙스터", "어그로꾼", "분탕종자", "낚시꾼", "꾸준글",
-            "새벽반", "주작기", "개념글", "실베", "힛갤",
-            "갤기장", "뻘글", "혐짤", "약후", "데이터주의",
-
-            // Rank 71~85: 네임드 (희귀)
-            "네임드 고닉", "유명인", "짤쟁이", "만신", "번역 핫산",
-            "분석가", "정보 빌런", "대협", "성지순례", "호감 고닉",
-            "진성 갤러", "친목질", "완장 호출", "신문고", "차단 목록",
-
-            // Rank 86~95: 관리자급 (매우 희귀)
-            "파딱 (부매니저)", "노예 1호", "노예 2호", "호출벨", "글삭 머신",
-            "30일 차단", "영구 차단", "코드 8자리", "주딱 (매니저)", "갤러리 주인",
-
-            // Rank 96~99: 전설
-            "조선족 알바", "베트남 알바", "응우옌", "불타는 서버실",
-
-            // Rank 100: 신화 (0.001%)
-            "👑 김유식 👑"
+            "KT 통피", "SKT 통피", "LG 통피", "집피 1.234", "집피 121.1", "ㅇㅇ(118.235)", "ㅇㅇ(223.39)", "ㅇㅇ(211.36)", "지나가던 유동", "눈팅러",
+            "개추 셔틀", "비추 요정", "첫코 사수", "3줄요약좀", "중복이다", "ㄹㅇㅋㅋ", "능지처참", "흑우", "핑프", "질문 빌런",
+            "뉴비", "유입 종자", "잼민이", "틀딱", "급식", "학식", "백수", "방구석 여포", "키보드 워리어", "쿨찐",
+            "엄근진", "뇌절", "불타는 유동", "숲속친구들", "피카츄 배", "팝콘 장수", "호감 유동", "비호감 유동", "VPN 유동", "해외 IP",
+            "통신사 IP", "공용 와이파이", "PC방 유동", "모바일 유동", "태블릿 유동", "반고닉", "깡통계", "부계정", "식물갤러", "주갤럼",
+            "야갤러", "싱벙갤러", "중갤러", "돌마갤러", "만갤러", "힙스터", "어그로꾼", "분탕종자", "낚시꾼", "꾸준글",
+            "새벽반", "주작기", "개념글", "실베", "힛갤", "갤기장", "뻘글", "혐짤", "약후", "데이터주의",
+            "네임드 고닉", "유명인", "짤쟁이", "만신", "번역 핫산", "분석가", "정보 빌런", "대협", "성지순례", "호감 고닉",
+            "진성 갤러", "친목질", "완장 호출", "신문고", "차단 목록", "파딱 (부매니저)", "노예 1호", "노예 2호", "호출벨", "글삭 머신",
+            "30일 차단", "영구 차단", "코드 8자리", "주딱 (매니저)", "갤러리 주인", "조선족 알바", "베트남 알바", "응우옌", "불타는 서버실", "👑 김유식 👑"
         ];
 
-        // 2. DB 생성 및 확률 계산
-        // Rank 1 (index 0) = 45% 확률
-        // Rank 100 (index 99) = 0.001% 확률
         const gachaDB = [];
         const totalRanks = 100;
-        
-        // 지수 감소 공식 적용을 위한 파라미터
-        const startWeight = 450000; // Rank 1 가중치
-        const endWeight = 1;        // Rank 100 가중치
+        const startWeight = 450000;
+        const endWeight = 1;
         const decayFactor = Math.pow((endWeight / startWeight), 1 / (totalRanks - 1));
 
         for (let i = 0; i < totalRanks; i++) {
             let weight = startWeight * Math.pow(decayFactor, i);
             let rankId = i + 1;
-            
-            // 색상 결정 (랭크가 높을수록 레어한 색)
             let color = "#aaa";
-            if (rankId <= 40) color = "#7f8c8d"; // Gray
-            else if (rankId <= 60) color = "#2980b9"; // Blue
-            else if (rankId <= 80) color = "#8e44ad"; // Purple
-            else if (rankId <= 95) color = "#d35400"; // Orange
-            else if (rankId <= 99) color = "#c0392b"; // Red
-            else color = "linear-gradient(45deg, #FFD700, #DAA520)"; // Gold (김유식)
+            if (rankId <= 40) color = "#7f8c8d";
+            else if (rankId <= 60) color = "#2980b9";
+            else if (rankId <= 80) color = "#8e44ad";
+            else if (rankId <= 95) color = "#d35400";
+            else if (rankId <= 99) color = "#c0392b";
+            else color = "linear-gradient(45deg, #FFD700, #DAA520)";
 
-            gachaDB.push({
-                id: rankId,
-                name: nameList[i], // 이름 매핑
-                weight: weight,
-                color: color
-            });
+            gachaDB.push({ id: rankId, name: nameList[i], weight: weight, color: color });
         }
 
         const totalWeight = gachaDB.reduce((acc, cur) => acc + cur.weight, 0);
 
-        // 3. 게임 로직
         let inventory = new Set();
+        let pullCount = 0;
         let isSaving = true;
 
         const gridEl = document.getElementById('grid');
         const progressEl = document.getElementById('progress');
-        const countEl = document.getElementById('count');
+        const totalPullsEl = document.getElementById('totalPulls');
         const resultEl = document.getElementById('result');
         const btn = document.getElementById('gachaBtn');
         const overlayEl = document.getElementById('newOverlay');
@@ -258,17 +201,18 @@
         const overlayRankEl = document.getElementById('overlayRank');
 
         function loadGame() {
-            const saved = localStorage.getItem('dc_collection_100');
-            if (saved) {
-                JSON.parse(saved).forEach(id => inventory.add(id));
-            }
+            const savedInv = localStorage.getItem('dc_inv_v3');
+            const savedCount = localStorage.getItem('dc_count_v3');
+            if (savedInv) JSON.parse(savedInv).forEach(id => inventory.add(id));
+            if (savedCount) pullCount = parseInt(savedCount);
             renderGrid();
             updateStats();
         }
 
         function saveGame() {
             if(!isSaving) return;
-            localStorage.setItem('dc_collection_100', JSON.stringify(Array.from(inventory)));
+            localStorage.setItem('dc_inv_v3', JSON.stringify(Array.from(inventory)));
+            localStorage.setItem('dc_count_v3', pullCount);
         }
 
         function renderGrid() {
@@ -277,91 +221,76 @@
                 const slot = document.createElement('div');
                 const hasItem = inventory.has(item.id);
                 slot.className = `slot ${hasItem ? 'collected' : ''}`;
-                
                 if (hasItem) {
                     slot.innerHTML = `<span class="rank-num">${item.id}</span><span class="item-name">${item.name}</span>`;
-                    slot.title = item.name;
-                    
                     if (item.id === 100) {
                          slot.style.background = item.color;
                          slot.style.color = 'white';
-                         slot.querySelector('.rank-num').style.color = 'rgba(255,255,255,0.7)';
                          slot.style.border = 'none';
                     } else {
                         slot.style.color = item.color;
                         slot.style.borderColor = item.color;
-                        slot.style.background = '#fff';
                     }
                 } else {
                     slot.textContent = item.id;
-                    slot.style.background = "#fafafa";
                 }
                 gridEl.appendChild(slot);
             });
         }
 
         function updateStats() {
-            const count = inventory.size;
-            progressEl.textContent = count;
-            countEl.textContent = count;
+            progressEl.textContent = inventory.size;
+            totalPullsEl.textContent = pullCount;
         }
 
         function pull() {
             const rand = Math.random() * totalWeight;
-            let accumulated = 0;
+            let acc = 0;
             for (const item of gachaDB) {
-                accumulated += item.weight;
-                if (rand < accumulated) return item;
+                acc += item.weight;
+                if (rand < acc) return item;
             }
-            return gachaDB[totalRanks-1];
+            return gachaDB[99];
         }
 
-        let isAnimating = false;
-
         btn.addEventListener('click', () => {
-            if(isAnimating) return;
-            isAnimating = true;
+            if(window.isAnimating) return;
+            window.isAnimating = true;
+            
+            pullCount++; // 시행횟수 증가
             btn.classList.add('pulling');
             resultEl.classList.remove('show');
 
-            // 0.2초 후 결과 공개
             setTimeout(() => {
                 const item = pull();
                 const isNew = !inventory.has(item.id);
-
                 inventory.add(item.id);
+                
                 saveGame();
                 renderGrid();
                 updateStats();
 
-                // 텍스트 설정
                 resultEl.textContent = item.name;
-                
                 if (item.id === 100) {
                      resultEl.style.background = item.color;
                      resultEl.style.webkitBackgroundClip = "text";
                      resultEl.style.webkitTextFillColor = "transparent";
                 } else {
                      resultEl.style.background = "none";
-                     resultEl.style.webkitTextFillColor = item.color; // Chrome/Safari
+                     resultEl.style.webkitTextFillColor = item.color;
                      resultEl.style.color = item.color; 
                 }
-
                 resultEl.classList.add('show');
                 btn.classList.remove('pulling');
 
-                if (isNew) {
-                    showOverlay(item);
-                } else {
-                    isAnimating = false;
-                }
-            }, 200);
+                if (isNew) showOverlay(item);
+                else window.isAnimating = false;
+            }, 150);
         });
 
         function showOverlay(item) {
             overlayTextEl.textContent = item.name;
-            overlayRankEl.textContent = `Rank ${item.id} 발견!`;
-            
+            overlayRankEl.textContent = `No.${item.id} 신규 획득!`;
             if (item.id === 100) {
                 overlayTextEl.style.background = item.color;
                 overlayTextEl.style.webkitBackgroundClip = "text";
@@ -371,20 +300,18 @@
                 overlayTextEl.style.webkitTextFillColor = item.color;
                 overlayTextEl.style.color = item.color;
             }
-
             overlayEl.classList.add('active');
-            
-            const duration = item.id >= 90 ? 2000 : 800; // 희귀도는 좀 더 오래 보여줌
             setTimeout(() => {
                 overlayEl.classList.remove('active');
-                isAnimating = false;
-            }, duration);
+                window.isAnimating = false;
+            }, item.id >= 90 ? 2000 : 700);
         }
 
         document.getElementById('resetBtn').addEventListener('click', () => {
-            if(confirm('정말 초기화 하시겠습니까?')) {
-                isSaving = false;
-                localStorage.removeItem('dc_collection_100');
+            if(confirm('진행 상황과 시행 횟수를 모두 초기화할까요?')) {
+                isSaving = false; // 버그 방지를 위해 저장 프로세스 차단
+                localStorage.removeItem('dc_inv_v3');
+                localStorage.removeItem('dc_count_v3');
                 location.reload();
             }
         });
